@@ -37,13 +37,13 @@ document.getElementById('unlock').onsubmit=async e=>{
   if(auth.status===429){status.textContent='Too many attempts. Please wait a minute.';return}
   if(!auth.ok)throw Error('Shared sign-in service unavailable');
   const credentials=await auth.json();if(!credentials.token||!credentials.archive_key)throw Error('Sign-in service not ready');
-  const response=await fetch('archive.enc.json?v=3',{cache:'no-store'});if(!response.ok)throw Error('Archive unavailable');
+  const response=await fetch('archive.enc.json?v=4',{cache:'no-store'});if(!response.ok)throw Error('Archive unavailable');
   const vault=await response.json();if(vault.version!==1)throw Error('Unsupported archive');
   const key=await crypto.subtle.importKey('raw',decode(credentials.archive_key),{name:'AES-GCM'},false,['decrypt']);
   const decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(vault.nonce),additionalData:new TextEncoder().encode('Tribe Film IQ v1')},key,decode(vault.ciphertext));
   sessionStorage.setItem('tribe-roster-token',credentials.token);input.value='';const stream=new Blob([decrypted]).stream().pipeThrough(new DecompressionStream('gzip')),seed=await new Response(stream).text();
   if(!JSON.parse(seed).tables?.games)throw new Error('invalid archive');
-  const app=await fetch('app.template.html?v=3',{cache:'no-store'});if(!app.ok)throw new Error('app unavailable');
+  const app=await fetch('app.template.html?v=4',{cache:'no-store'});if(!app.ok)throw new Error('app unavailable');
   const template=await app.text();if(!template.includes('__TRIBE_ENCRYPTED_SEED__'))throw new Error('invalid template');
   document.open();document.write(template.replace('__TRIBE_ENCRYPTED_SEED__',()=>seed));document.close();
  }catch(err){status.textContent='Unable to sign in. Check your internet connection and try again.';}
